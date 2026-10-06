@@ -8,8 +8,9 @@ const nodemailer = require("nodemailer");
 // ======================================================
 
 const transporter = nodemailer.createTransport({
-    service: "gmail",
-
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false,
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
@@ -542,7 +543,7 @@ const verifyEmail = async (req, res) => {
         if (
             !user.verificationCodeExpires ||
             user.verificationCodeExpires <
-                new Date()
+            new Date()
         ) {
             return res.status(400).json({
                 success: false,
@@ -1519,7 +1520,7 @@ const verifyResetCode = async (
         if (
             !user.resetCodeExpires ||
             user.resetCodeExpires <
-                new Date()
+            new Date()
         ) {
             return res.status(400).json({
                 success: false,
@@ -1640,9 +1641,9 @@ const resetPassword = async (
         if (
             !resetCode ||
             user.resetCode !==
-                resetCode
-                    .toString()
-                    .trim()
+            resetCode
+                .toString()
+                .trim()
         ) {
             return res.status(403).json({
                 success: false,
@@ -1654,7 +1655,7 @@ const resetPassword = async (
         if (
             !user.resetCodeExpires ||
             user.resetCodeExpires <
-                new Date()
+            new Date()
         ) {
             return res.status(400).json({
                 success: false,
