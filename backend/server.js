@@ -58,19 +58,45 @@ const app = express();
 // CORS
 const allowedOrigins = [
     "http://localhost:5173",
-    "https://skill-matrix-gv83tq860-skill-matrix.vercel.app"
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "https://skill-matrix-gv83tq860-skill-matrix.vercel.app",
+    "https://skillmatrix-pcsi.com"
 ];
 
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true
-}));
-// JSON body parser
+app.use(
+    cors({
+        origin: function (origin, callback) {
+            if (!origin) {
+                return callback(null, true);
+            }
+
+            if (allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            console.log("❌ CORS blocked origin:", origin);
+            return callback(new Error("Not allowed by CORS"));
+        },
+        credentials: true
+    })
+);
+
+// Handle OPTIONS / preflight requests
+
+
+// ==========================================
+// JSON BODY PARSER
+// ==========================================
+
 app.use(
     express.json()
 );
 
-// URL encoded body parser
+// ==========================================
+// URL ENCODED BODY PARSER
+// ==========================================
+
 app.use(
     express.urlencoded({
         extended: true
@@ -88,6 +114,7 @@ app.use((req, res, next) => {
     console.log("REQUEST RECEIVED");
     console.log("METHOD:", req.method);
     console.log("URL:", req.originalUrl);
+    console.log("ORIGIN:", req.headers.origin);
     console.log("=================================");
 
     next();
@@ -101,8 +128,7 @@ app.get("/", (req, res) => {
 
     res.status(200).json({
         success: true,
-        message:
-            "Skill Matrix Backend is running"
+        message: "Skill Matrix Backend is running"
     });
 
 });
@@ -182,10 +208,8 @@ app.get(
 
         res.status(200).json({
             success: true,
-            message:
-                "Admin access granted",
-            user:
-                req.user
+            message: "Admin access granted",
+            user: req.user
         });
 
     }
@@ -203,10 +227,8 @@ app.get(
 
         res.status(200).json({
             success: true,
-            message:
-                "Employee access granted",
-            user:
-                req.user
+            message: "Employee access granted",
+            user: req.user
         });
 
     }
@@ -223,10 +245,8 @@ app.get(
 
         res.status(200).json({
             success: true,
-            message:
-                "JWT authentication is working",
-            user:
-                req.user
+            message: "JWT authentication is working",
+            user: req.user
         });
 
     }
@@ -242,8 +262,7 @@ app.get(
 
         res.status(200).json({
             success: true,
-            message:
-                "Auth route is working"
+            message: "Auth route is working"
         });
 
     }
